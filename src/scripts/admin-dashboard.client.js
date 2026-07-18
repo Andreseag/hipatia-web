@@ -1,0 +1,228 @@
+import { supabase, TABLA_SOLICITUDES } from "../lib/supabaseClient.js";
+
+const ESTADOS = ["nuevo", "contactado", "matriculado", "descartado"];
+
+const PROGRAMAS_LABEL = {
+  "tecnico-electricista": "Tecnico Electricista",
+  "tecnico-maquinaria-pesada": "Tecnico Laboral en Maquinaria Pesada",
+  "tecnico-administrativo": "Tecnico Asistente Administrativo",
+  "tecnico-contabilidad": "Tecnico Contabilidad y Finanzas",
+  "tecnico-educacion-infantil": "Tecnico Laboral en Educacion Infantil",
+  "tecnico-atencion-primera-infancia":
+    "Tecnico en Atencion a la Primera Infancia",
+  "tecnico-seguridad-ocupacional": "Tecnico Laboral en Seguridad Ocupacional",
+  "curso-primeros-auxilios": "Curso Basico en Primeros Auxilios",
+  "validacion-bachillerato": "Validacion de Bachillerato",
+  otro: "Otro / No esta seguro",
+};
+
+// Escapa texto de usuario antes de insertarlo como HTML (evita XSS).
+function escapeHtml(value) {
+  const div = document.createElement("div");
+  div.textContent = value ?? "";
+  return div.innerHTML;
+}
+
+function formatFecha(iso) {
+  const d = new Date(iso);
+  return (
+    d.toLocaleDateString("es-CO", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }) +
+    " " +
+    d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })
+  );
+}
+
+let solicitudes = [];
+let tbody, summary, searchInput, statusFilter, refreshBtn;
+
+async function cargarSolicitudes() {
+  tbody.innerHTML =
+    '<tr><td colspan="6" class="admin-loading-state">Cargando solicitudes...</td></tr>';
+
+  const { data, error } = await supabase
+    .from(TABLA_SOLICITUDES)
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Error al cargar solicitudes:", error);
+    tbody.innerHTML =
+      '<tr><td colspan="6" class="admin-empty-state">No se pudieron cargar las solicitudes. Intenta actualizar la pagina.</td></tr>';
+    return;
+  }
+
+  solicitudes = data ?? [];
+  render();
+}
+
+function render() {
+  const search = searchInput.value.trim().toLowerCase();
+  const estado = statusFilter.value;
+
+  const filtradas = solicitudes.filter((s) => {
+    const coincideEstado = estado === "todos" || s.estado === estado;
+    if (!coincideEstado) return false;
+    if (!search) return true;
+    const programaLabel = (
+      PROGRAMAS_LABEL[s.programa] ??
+      s.programa ??
+      ""
+    ).toLowerCase();
+    return (
+      (s.nombre ?? "").toLowerCase().includes(search) ||
+      (s.email ?? "").toLowerCase().includes(search) ||
+      programaLabel.includes(search)
+    );
+  });
+
+  summary.textContent = `${filtradas.length} de ${solicitudes.length} solicitudes`;
+
+  if (filtradas.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="6" class="admin-empty-state">No hay solicitudes que coincidan con el filtro.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtradas
+    .map((s) => {
+      const programaLabel = PROGRAMAS_LABEL[s.programa] ?? s.programa ?? "—";
+      const telefono = s.telefono
+        ? `<br><a href="tel:${escapeHtml(s.telefono)}">${escapeHtml(s.telefono)}</a>`
+        : "";
+      const mensaje = s.mensaje
+        ? escapeHtml(s.mensaje)
+        : "<em>Sin mensaje</em>";
+
+      return `
+      <tr data-id="${s.id}">
+        <td>${formatFecha(s.created_at)}</td>
+        <td class="admin-cell-nombre">
+          <strong>${escapeHtml(s.nombre)}</strong>
+          <a href="mailto:${escapeHtml(s.email)}">${escapeHtml(s.email)}</a>${telefono}
+        </td>
+        <td>${escapeHtml(programaLabel)}</td>
+        <td class="admin-cell-mensaje">${mensaje}</td>
+        <td>
+          <select class="admin-status-select status-${s.estado}" data-id="${s.id}">
+            ${ESTADOS.map((e) => `<option value="${e}" ${e === s.estado ? "selected" : ""}>${e.charAt(0).toUpperCase() + e.slice(1)}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <button class="admin-delete-btn" data-id="${s.id}" title="Eliminar solicitud" aria-label="Eliminar solicitud">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </td>
+      </tr>
+    `;
+    })
+    .join("");
+
+  // Listeners de cambio de estado
+  tbody.querySelectorAll(".admin-status-select").forEach((select) => {
+    select.addEventListener("change", async (e) => {
+      const id = e.target.getAttribute("data-id");
+      const nuevoEstado = e.target.value;
+      const anterior = solicitudes.find((s) => s.id === id)?.estado;
+
+      const { error } = await supabase
+        .from(TABLA_SOLICITUDES)
+        .update({ estado: nuevoEstado })
+        .eq("id", id);
+
+      if (error) {
+        console.error("Error al actualizar estado:", error);
+        e.target.value = anterior;
+        alert("No se pudo actualizar el estado. Intenta de nuevo.");
+        return;
+      }
+
+      const idx = solicitudes.findIndex((s) => s.id === id);
+      if (idx !== -1) solicitudes[idx].estado = nuevoEstado;
+      e.target.className = `admin-status-select status-${nuevoEstado}`;
+    });
+  });
+
+  // Listeners de borrado
+  tbody.querySelectorAll(".admin-delete-btn").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      const id = e.currentTarget.getAttribute("data-id");
+      if (!confirm("Eliminar esta solicitud permanentemente?")) return;
+
+      const { error } = await supabase
+        .from(TABLA_SOLICITUDES)
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        console.error("Error al eliminar solicitud:", error);
+        alert("No se pudo eliminar la solicitud. Intenta de nuevo.");
+        return;
+      }
+
+      solicitudes = solicitudes.filter((s) => s.id !== id);
+      render();
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Guard de autenticacion + arranque del dashboard.
+//
+// Importante: NO redirigimos basandonos en "si la sesion parece nula" en
+// cada evento de onAuthStateChange. Ese evento se dispara de inmediato al
+// suscribirse (con event = 'INITIAL_SESSION'), y justo en ese primer
+// disparo la sesion a veces todavia no termino de recuperarse del
+// almacenamiento — llega como null por un instante aunque SI hay una sesion
+// valida. Redirigir en ese momento provoca un rebote infinito entre
+// /admin/login y /admin/dashboard (login encuentra la sesion ya hidratada y
+// te manda de vuelta, el dashboard vuelve a "verla nula" y te regresa...).
+//
+// Por eso: el guard inicial usa getSession() una sola vez con un `return`
+// que detiene el resto del script si no hay sesion, y el listener solo
+// reacciona al evento explicito 'SIGNED_OUT' (cierre de sesion real), nunca
+// a una lectura momentaneamente vacia.
+// ---------------------------------------------------------------------------
+async function init() {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session) {
+    window.location.replace("/admin/login");
+    return;
+  }
+
+  document.getElementById("adminUserEmail").textContent =
+    session.user?.email ?? "";
+
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+      window.location.replace("/admin/login");
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    window.location.href = "/admin/login";
+  });
+
+  tbody = document.getElementById("solicitudesBody");
+  summary = document.getElementById("resultsSummary");
+  searchInput = document.getElementById("searchInput");
+  statusFilter = document.getElementById("statusFilter");
+  refreshBtn = document.getElementById("refreshBtn");
+
+  searchInput.addEventListener("input", render);
+  statusFilter.addEventListener("change", render);
+  refreshBtn.addEventListener("click", cargarSolicitudes);
+
+  cargarSolicitudes();
+}
+
+init();

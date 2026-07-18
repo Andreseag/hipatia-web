@@ -1,0 +1,99 @@
+---
+// Datos del proceso de admision. Usar un arreglo evita repetir el markup
+// de cada paso y facilita agregar/quitar pasos en el futuro.
+const steps = [
+  {
+    number: '01',
+    title: 'Solicita informacion',
+    text: 'Completa el formulario de contacto o escribenos por WhatsApp. Nuestro equipo de admisiones te respondera en menos de 24 horas.',
+  },
+  {
+    number: '02',
+    title: 'Visita el colegio',
+    text: 'Agenda una visita guiada a nuestras instalaciones en Villanueva, Casanare y conoce de cerca nuestro metodo pedagogico.',
+  },
+  {
+    number: '03',
+    title: 'Entrevista y evaluacion diagnostica',
+    text: 'El estudiante presenta una evaluacion diagnostica y sostenemos una entrevista con la familia para conocer sus expectativas.',
+  },
+  {
+    number: '04',
+    title: 'Entrega de documentos',
+    text: 'Radica los documentos requeridos en la oficina de admisiones para formalizar el cupo.',
+  },
+  {
+    number: '05',
+    title: 'Matricula',
+    text: 'Formaliza la matricula y recibe la bienvenida oficial a la comunidad Hipatia.',
+  },
+];
+
+const requirements = [
+  'Registro civil de nacimiento o tarjeta de identidad (original y copia)',
+  'Boletines o certificados de los dos ultimos anos escolares',
+  'Certificado de afiliacion a EPS y carne de vacunas al dia',
+  'Paz y salvo del colegio de procedencia',
+  'Dos fotografias tamano documento fondo blanco',
+  'Fotocopia del documento de identidad de padres o acudientes',
+];
+
+const dates = [
+  { label: 'Apertura de convocatoria', value: 'Todo el añ o' },
+  { label: 'Visitas guiadas', value: 'Martes y jueves, previa cita' },
+  { label: 'Inicio de clases (Calendario A)', value: 'Ultima semana de enero' },
+  { label: 'Cupos disponibles', value: 'Sujetos a disponibilidad por grado' },
+];
+---
+<section class="admissions section-padding" id="admisiones">
+  <div class="container">
+    <div class="section-header fade-in">
+      <h2>Proceso de Admision</h2>
+      <p>Un camino claro y acompanado, desde el primer contacto hasta el primer dia de clases en Villanueva,
+        Casanare.</p>
+    </div>
+
+    <div class="admission-steps">
+      {steps.map((step, i) => (
+        <div class:list={['admission-step', 'fade-in', `fade-in-delay-${(i % 3) + 1}`]}>
+          <div class="admission-step-number" aria-hidden="true">{step.number}</div>
+          <div class="admission-step-content">
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="admission-details-grid">
+      <div class="admission-card fade-in fade-in-delay-1">
+        <h3>Documentos requeridos</h3>
+        <ul class="admission-requirements">
+          {requirements.map((r) => (
+            <li>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd"
+                  d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                  clip-rule="evenodd" />
+              </svg>
+              <span>{r}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="admission-card fade-in fade-in-delay-2">
+        <h3>Fechas clave</h3>
+        <dl class="admission-dates">
+          {dates.map((d) => (
+            <div class="admission-date-item">
+              <dt>{d.label}</dt>
+              <dd>{d.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href="#contacto" class="btn btn-primary admission-cta">Iniciar mi proceso de admision</a>
+      </div>
+    </div>
+  </div>
+</section>

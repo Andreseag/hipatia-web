@@ -1,0 +1,57 @@
+---
+// Datos de testimonios extraidos del HTML original.
+// Usar un arreglo de datos evita repetir el markup de las 5 estrellas SVG
+// para cada testimonio, facilitando agregar/editar testimonios a futuro.
+const testimonials = [
+  {
+    text: '"Hipatia ha transformado la forma en que mi hija ve el aprendizaje. Ya no estudia por obligacion, sino por pura curiosidad. El enfoque en el pensamiento critico es evidente en cada conversacion en casa."',
+    initials: 'MR',
+    name: 'Maria Rodriguez',
+    role: 'Madre de familia, Nivel Primaria',
+    delay: 'fade-in-delay-1',
+  },
+  {
+    text: '"Como exalumno, puedo decir que Hipatia me preparo no solo para la universidad, sino para la vida. Aprendi a cuestionar, a investigar y a defender mis ideas con respeto. Eso no tiene precio."',
+    initials: 'CG',
+    name: 'Carlos Gomez',
+    role: 'Egresado 2022, Ingenieria en la Universidad Nacional',
+    delay: 'fade-in-delay-2',
+  },
+  {
+    text: '"El programa bilingue es excepcional. Mis hijos no solo aprenden ingles, sino que desarrollan una mentalidad global desde pequenos. La comunidad de padres tambien es increiblemente colaborativa."',
+    initials: 'AL',
+    name: 'Ana Lopez',
+    role: 'Madre de familia, Nivel Inicial y Primaria',
+    delay: 'fade-in-delay-3',
+  },
+];
+---
+<section class="testimonials section-padding" id="testimonios">
+  <div class="container">
+    <div class="section-header fade-in">
+      <h2>Comunidad Hipatia</h2>
+      <p>Lo que dicen las familias que forman parte de nuestra institucion.</p>
+    </div>
+    <div class="testimonials-grid">
+      {testimonials.map((t) => (
+        <article class:list={['testimonial-card', 'fade-in', t.delay]}>
+          <div class="testimonial-stars" aria-label="5 de 5 estrellas">
+            {Array.from({ length: 5 }).map(() => (
+              <svg viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+            ))}
+          </div>
+          <p class="testimonial-text">{t.text}</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" aria-hidden="true">{t.initials}</div>
+            <div class="testimonial-info">
+              <h4>{t.name}</h4>
+              <span>{t.role}</span>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
