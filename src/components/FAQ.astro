@@ -1,0 +1,102 @@
+---
+// Preguntas frecuentes de admisiones. Los datos de costos, duracion,
+// certificacion y edad son EJEMPLO — reemplazalos con la informacion real
+// de Hipatia antes de publicar.
+const faqs = [
+  {
+    pregunta: "Cuanto cuestan los programas tecnicos?",
+    respuesta:
+      "El valor varia segun el programa: los cursos cortos (como Primeros Auxilios) tienen un costo desde $XXX.XXX, y los tecnicos laborales completos desde $X.XXX.XXX, con posibilidad de pago por cuotas mensuales. Escribenos por WhatsApp o el formulario indicando el programa que te interesa y te enviamos la tarifa exacta y las opciones de financiamiento.",
+  },
+  {
+    pregunta: "Cuanto duran los programas tecnicos?",
+    respuesta:
+      "La duracion depende del programa: los cursos cortos como Primeros Auxilios se completan en unas semanas, mientras que los tecnicos laborales (Electricista, Maquinaria Pesada, Asistente Administrativo, etc.) duran entre 6 y 18 meses segun la intensidad horaria elegida.",
+  },
+  {
+    pregunta: "Que horarios manejan?",
+    respuesta:
+      "Tenemos tres modalidades para que estudies sin dejar de trabajar: jornada diurna (lunes a viernes en la manana), jornada nocturna (lunes a viernes en la noche) y fines de semana (sabados y/o domingos). La disponibilidad de horario varia segun el programa y la cohorte.",
+  },
+  {
+    pregunta: "Los certificados tienen validez oficial?",
+    respuesta:
+      "Si. Nuestros programas cuentan con aval de [nombre de la entidad certificadora — completar], por lo que el certificado es valido para efectos laborales en todo el pais.",
+  },
+  {
+    pregunta: "Hay una edad minima para inscribirse?",
+    respuesta:
+      "Si. Para los programas tecnicos laborales la edad minima es de 16 anos cumplidos. Para cursos cortos como Primeros Auxilios, la edad minima es de 15 anos. No hay edad maxima: recibimos estudiantes de todas las edades que quieran capacitarse o cambiar de carrera.",
+  },
+  {
+    pregunta: "Necesito el bachillerato terminado para inscribirme?",
+    respuesta:
+      "Depende del programa. Algunos tecnicos laborales piden bachillerato terminado; otros no lo exigen. Si aun no terminaste el bachillerato, contamos con el programa de Validacion de Bachillerato para que puedas completarlo y luego continuar con el tecnico de tu interes.",
+  },
+  {
+    pregunta: "Las clases son presenciales o virtuales?",
+    respuesta:
+      "La mayoria de nuestros programas son presenciales en nuestra sede de Villanueva, Casanare, ya que incluyen practica directa en los talleres. Algunas materias teoricas puntuales pueden dictarse de forma virtual o semipresencial segun el programa.",
+  },
+  {
+    pregunta: "Como me inscribo?",
+    respuesta:
+      'Es muy sencillo: completa el formulario de "Solicita informacion" mas abajo o escribenos por WhatsApp, agenda una visita a nuestras instalaciones, presenta la evaluacion diagnostica y entrega tus documentos. Todo el proceso esta detallado en la seccion de Admisiones.',
+  },
+];
+---
+
+<section class="faq section-padding" id="preguntas-frecuentes">
+  <div class="container">
+    <div class="section-header fade-in">
+      <h2>Preguntas Frecuentes</h2>
+      <p>
+        Resolvemos las dudas mas comunes sobre nuestros programas y el proceso
+        de admision.
+      </p>
+    </div>
+
+    <div class="faq-list">
+      {
+        faqs.map((f, i) => (
+          <div class="faq-item fade-in">
+            <button
+              type="button"
+              class="faq-question"
+              aria-expanded="false"
+              aria-controls={`faq-answer-${i}`}
+              id={`faq-question-${i}`}>
+              <span>{f.pregunta}</span>
+              <svg
+                class="faq-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </button>
+            <div
+              class="faq-answer"
+              id={`faq-answer-${i}`}
+              role="region"
+              aria-labelledby={`faq-question-${i}`}>
+              <p>{f.respuesta}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="faq-cta-text fade-in">
+      No encontraste tu respuesta? <a href="#contacto">Escribenos</a> y te ayudamos
+      con gusto.
+    </p>
+  </div>
+</section>

@@ -586,7 +586,8 @@ img {
   margin-bottom: var(--space-2xl);
 }
 
-.filter-btn {
+.filter-btn,
+.gallery-filter-btn {
   padding: 0.6rem 1.25rem;
   font-family: var(--font-body);
   font-size: 0.9rem;
@@ -599,12 +600,14 @@ img {
   transition: all var(--transition-fast);
 }
 
-.filter-btn:hover {
+.filter-btn:hover,
+.gallery-filter-btn:hover {
   border-color: var(--hipatia-primary);
   color: var(--hipatia-primary);
 }
 
-.filter-btn.active {
+.filter-btn.active,
+.gallery-filter-btn.active {
   background-color: var(--hipatia-primary);
   border-color: var(--hipatia-primary);
   color: white;
@@ -962,6 +965,123 @@ img {
   width: 100%;
   text-align: center;
   justify-content: center;
+}
+
+/* Admissions — calendario de cohortes */
+.admission-calendar {
+  margin-top: var(--space-2xl);
+  background-color: var(--hipatia-secondary);
+  border: 1px solid var(--hipatia-neutral-100);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2xl);
+}
+
+.admission-calendar h3 {
+  font-size: 1.3rem;
+  color: var(--hipatia-primary-dark);
+  margin-bottom: var(--space-lg);
+}
+
+.admission-calendar-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.calendar-cohort-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background-color: var(--hipatia-neutral-50);
+  transition: background-color var(--transition-fast);
+}
+
+.calendar-cohort-item:hover {
+  background-color: var(--hipatia-primary-lightest);
+}
+
+.calendar-cohort-date {
+  flex-shrink: 0;
+  width: 64px;
+  text-align: center;
+  background-color: var(--hipatia-primary-dark);
+  color: white;
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) 0;
+  line-height: 1.1;
+}
+
+.calendar-cohort-day {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.calendar-cohort-month {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.calendar-cohort-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.calendar-cohort-info h4 {
+  font-size: 1rem;
+  color: var(--hipatia-neutral-900);
+  margin-bottom: 2px;
+}
+
+.calendar-cohort-modalidad {
+  font-size: 0.85rem;
+  color: var(--hipatia-neutral-600);
+}
+
+.calendar-cohort-badge {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.badge-abierto {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-proximamente {
+  background-color: var(--hipatia-primary-lighter);
+  color: var(--hipatia-primary-dark);
+}
+
+.badge-cerrado {
+  background-color: var(--hipatia-neutral-100);
+  color: var(--hipatia-neutral-600);
+}
+
+.admission-calendar-note {
+  margin-top: var(--space-lg);
+  font-size: 0.85rem;
+  color: var(--hipatia-neutral-500);
+}
+
+@media (max-width: 640px) {
+  .calendar-cohort-item {
+    flex-wrap: wrap;
+  }
+
+  .calendar-cohort-badge {
+    margin-left: 80px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1714,6 +1834,91 @@ button:focus-visible {
   }
 }
 
+/* FAQ de admisiones */
+.faq-list {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.faq-item {
+  background-color: var(--hipatia-secondary);
+  border: 1px solid var(--hipatia-neutral-100);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.faq-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: none;
+  border: none;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--hipatia-neutral-900);
+  cursor: pointer;
+}
+
+.faq-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--hipatia-primary);
+  transition: transform var(--transition-normal);
+}
+
+.faq-item.open .faq-icon {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition:
+    max-height var(--transition-normal),
+    padding var(--transition-normal);
+  padding: 0 var(--space-lg);
+}
+
+.faq-item.open .faq-answer {
+  max-height: 600px;
+  padding: 0 var(--space-lg) var(--space-lg);
+}
+
+.faq-answer p {
+  color: var(--hipatia-neutral-700);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.faq-cta-text {
+  text-align: center;
+  margin-top: var(--space-xl);
+  color: var(--hipatia-neutral-600);
+}
+
+.faq-cta-text a {
+  color: var(--hipatia-primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .faq-question {
+    padding: var(--space-md);
+    font-size: 0.95rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1727,5 +1932,244 @@ button:focus-visible {
   .fade-in {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Instalaciones gallery */
+.gallery-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-2xl);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-lg);
+}
+
+.gallery-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: none;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  background-color: var(--hipatia-neutral-100);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.gallery-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-normal);
+}
+
+.gallery-item:hover img {
+  transform: scale(1.06);
+}
+
+.gallery-item-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-md);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent);
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.gallery-item[hidden] {
+  display: none;
+}
+
+.gallery-lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.92);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+}
+
+.gallery-lightbox.open {
+  display: flex;
+}
+
+.gallery-lightbox-figure {
+  max-width: 90vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.gallery-lightbox-figure img {
+  max-width: 90vw;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+
+.gallery-lightbox-figure figcaption {
+  color: white;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.gallery-lightbox-close {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: var(--space-sm);
+}
+
+.gallery-lightbox-close svg {
+  width: 28px;
+  height: 28px;
+}
+
+.gallery-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: var(--radius-full);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.gallery-lightbox-nav:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.gallery-lightbox-nav svg {
+  width: 24px;
+  height: 24px;
+}
+
+.gallery-lightbox-prev {
+  left: var(--space-lg);
+}
+
+.gallery-lightbox-next {
+  right: var(--space-lg);
+}
+
+@media (max-width: 640px) {
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .gallery-lightbox-nav {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* WhatsApp floating button */
+.whatsapp-float {
+  position: fixed;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  width: 58px;
+  height: 58px;
+  background-color: #25d366;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-lg);
+  z-index: 900;
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+  animation: whatsapp-pulse 2.4s ease-in-out infinite;
+}
+
+.whatsapp-float svg {
+  width: 30px;
+  height: 30px;
+  color: white;
+}
+
+.whatsapp-float:hover {
+  transform: scale(1.08);
+  box-shadow: var(--shadow-xl);
+  animation-play-state: paused;
+}
+
+@keyframes whatsapp-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(37, 211, 102, 0.45),
+      var(--shadow-lg);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 10px rgba(37, 211, 102, 0),
+      var(--shadow-lg);
+  }
+}
+
+@media (max-width: 480px) {
+  .whatsapp-float {
+    width: 52px;
+    height: 52px;
+    right: var(--space-md);
+    bottom: var(--space-md);
+  }
+
+  .whatsapp-float svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float {
+    animation: none;
+  }
+
+  .gallery-item,
+  .gallery-item img,
+  .gallery-item:hover img {
+    transition: none;
   }
 }

@@ -1,0 +1,156 @@
+---
+// Fotos de la galeria. Cada "src" debe existir en /public/gallery/ con ese
+// nombre exacto — ver public/gallery/README-FOTOS.txt para el listado
+// completo y las medidas recomendadas.
+const fotos = [
+  {
+    src: "https://images.pexels.com/photos/36363667/pexels-photo-36363667.jpeg",
+    alt: "Fachada principal de Hipatia en Villanueva, Casanare",
+    categoria: "instalaciones",
+    titulo: "Fachada principal",
+  },
+  {
+    src: "https://images.pexels.com/photos/36363667/pexels-photo-36363667.jpeg",
+    alt: "Estudiantes practicando en el taller de electricidad",
+    categoria: "talleres",
+    titulo: "Taller de Electricidad",
+  },
+  {
+    src: "https://images.pexels.com/photos/36363667/pexels-photo-36363667.jpeg",
+    alt: "Taller de maquinaria pesada con equipos de practica",
+    categoria: "talleres",
+    titulo: "Taller de Maquinaria Pesada",
+  },
+  {
+    src: "https://images.pexels.com/photos/36363667/pexels-photo-36363667.jpeg",
+    alt: "Aula de sistemas y computo",
+    categoria: "aulas",
+    titulo: "Aula de Sistemas",
+  },
+  {
+    src: "https://images.pexels.com/photos/36363667/pexels-photo-36363667.jpeg",
+    alt: "Aula del programa de Atencion a la Primera Infancia",
+    categoria: "aulas",
+    titulo: "Aula Primera Infancia",
+  },
+  {
+    src: "https://images.pexels.com/photos/36363667/pexels-photo-36363667.jpeg",
+    alt: "Zona comun y areas de descanso de los estudiantes",
+    categoria: "instalaciones",
+    titulo: "Zona comun",
+  },
+];
+
+const filtros = [
+  { valor: "todos", etiqueta: "Todas" },
+  { valor: "talleres", etiqueta: "Talleres" },
+  { valor: "aulas", etiqueta: "Aulas" },
+  { valor: "instalaciones", etiqueta: "Instalaciones" },
+];
+---
+
+<section class="gallery section-padding" id="instalaciones">
+  <div class="container">
+    <div class="section-header fade-in">
+      <h2>Nuestras Instalaciones</h2>
+      <p>
+        Conoce de primera mano los espacios donde nuestros estudiantes aprenden
+        cada dia en Villanueva, Casanare.
+      </p>
+    </div>
+
+    <div class="gallery-filters fade-in fade-in-delay-1">
+      {
+        filtros.map((f) => (
+          <button
+            class:list={["gallery-filter-btn", { active: f.valor === "todos" }]}
+            data-gallery-filter={f.valor}>
+            {f.etiqueta}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="gallery-grid">
+      {
+        fotos.map((foto, i) => (
+          <button
+            type="button"
+            class:list={[
+              "gallery-item",
+              "fade-in",
+              `fade-in-delay-${(i % 3) + 1}`,
+            ]}
+            data-gallery-category={foto.categoria}
+            data-gallery-index={i}
+            aria-label={`Ampliar foto: ${foto.titulo}`}>
+            <img src={foto.src} alt={foto.alt} loading="lazy" />
+            <span class="gallery-item-caption">{foto.titulo}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div
+    class="gallery-lightbox"
+    id="galleryLightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Vista ampliada de foto">
+    <button
+      class="gallery-lightbox-close"
+      id="galleryLightboxClose"
+      aria-label="Cerrar">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </button>
+    <button
+      class="gallery-lightbox-nav gallery-lightbox-prev"
+      id="galleryLightboxPrev"
+      aria-label="Foto anterior">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"
+        ></path>
+      </svg>
+    </button>
+    <figure class="gallery-lightbox-figure">
+      <img src="" alt="" id="galleryLightboxImg" />
+      <figcaption id="galleryLightboxCaption"></figcaption>
+    </figure>
+    <button
+      class="gallery-lightbox-nav gallery-lightbox-next"
+      id="galleryLightboxNext"
+      aria-label="Foto siguiente">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"
+        ></path>
+      </svg>
+    </button>
+  </div>
+
+  <script
+    type="application/json"
+    id="galleryData"
+    set:html={JSON.stringify(fotos)}
+  />
+</section>

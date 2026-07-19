@@ -1,5 +1,6 @@
 ---
-import '../styles/global.css';
+import "../styles/global.css";
+import WhatsAppButton from "../components/WhatsAppButton.astro";
 
 export interface Props {
   title?: string;
@@ -7,11 +8,12 @@ export interface Props {
 }
 
 const {
-  title = 'Hipatia — Forjando las mentes brillantes del mañana',
-  description = 'Institucion educativa comprometida con la excelencia academica, el pensamiento critico y la formacion integral de seres humanos conscientes y responsables.',
+  title = "Hipatia — Forjando las mentes brillantes del mañana",
+  description = "Institucion educativa comprometida con la excelencia academica, el pensamiento critico y la formacion integral de seres humanos conscientes y responsables.",
 } = Astro.props;
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -27,6 +29,7 @@ const {
   </head>
   <body>
     <slot />
+    <WhatsAppButton />
     <script src="../scripts/main.client.js"></script>
   </body>
 </html>

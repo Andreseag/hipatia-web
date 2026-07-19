@@ -15,6 +15,43 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   </header>
 
   <main class="admin-main">
+    <section
+      class="admin-stats-grid"
+      id="statsGrid"
+      aria-label="Estadisticas de admisiones">
+      <div class="admin-stat-card">
+        <span class="admin-stat-value" id="statTotal">—</span>
+        <span class="admin-stat-label">Total solicitudes</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-value" id="statSemana">—</span>
+        <span class="admin-stat-label">Nuevas esta semana</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-value" id="statNuevo">—</span>
+        <span class="admin-stat-label">Sin contactar</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-value" id="statContactado">—</span>
+        <span class="admin-stat-label">Contactadas</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-value" id="statMatriculado">—</span>
+        <span class="admin-stat-label">Matriculadas</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-value" id="statConversion">—</span>
+        <span class="admin-stat-label">Tasa de conversion</span>
+      </div>
+      <div class="admin-stat-card admin-stat-card-wide">
+        <span
+          class="admin-stat-value admin-stat-value-text"
+          id="statTopPrograma">—</span
+        >
+        <span class="admin-stat-label">Programa mas solicitado</span>
+      </div>
+    </section>
+
     <div class="admin-toolbar">
       <input
         type="search"

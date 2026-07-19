@@ -56,7 +56,40 @@ async function cargarSolicitudes() {
   }
 
   solicitudes = data ?? [];
+  renderStats();
   render();
+}
+
+function renderStats() {
+  const total = solicitudes.length;
+  const porEstado = { nuevo: 0, contactado: 0, matriculado: 0, descartado: 0 };
+  const porPrograma = {};
+  const haceUnaSemana = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  let nuevasEstaSemana = 0;
+
+  solicitudes.forEach((s) => {
+    if (s.estado in porEstado) porEstado[s.estado]++;
+    porPrograma[s.programa] = (porPrograma[s.programa] ?? 0) + 1;
+    if (new Date(s.created_at).getTime() >= haceUnaSemana) nuevasEstaSemana++;
+  });
+
+  const topProgramaKey = Object.keys(porPrograma).sort(
+    (a, b) => porPrograma[b] - porPrograma[a],
+  )[0];
+  const topPrograma = topProgramaKey
+    ? (PROGRAMAS_LABEL[topProgramaKey] ?? topProgramaKey)
+    : "Sin datos";
+  const conversion =
+    total > 0 ? Math.round((porEstado.matriculado / total) * 100) : 0;
+
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statSemana").textContent = nuevasEstaSemana;
+  document.getElementById("statNuevo").textContent = porEstado.nuevo;
+  document.getElementById("statContactado").textContent = porEstado.contactado;
+  document.getElementById("statMatriculado").textContent =
+    porEstado.matriculado;
+  document.getElementById("statConversion").textContent = `${conversion}%`;
+  document.getElementById("statTopPrograma").textContent = topPrograma;
 }
 
 function render() {
@@ -145,6 +178,7 @@ function render() {
       const idx = solicitudes.findIndex((s) => s.id === id);
       if (idx !== -1) solicitudes[idx].estado = nuevoEstado;
       e.target.className = `admin-status-select status-${nuevoEstado}`;
+      renderStats();
     });
   });
 
@@ -166,6 +200,7 @@ function render() {
       }
 
       solicitudes = solicitudes.filter((s) => s.id !== id);
+      renderStats();
       render();
     });
   });

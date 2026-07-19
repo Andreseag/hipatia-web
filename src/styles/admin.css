@@ -156,6 +156,58 @@
   padding: var(--space-xl);
 }
 
+/* --- Stats cards --- */
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.admin-stat-card {
+  background-color: var(--hipatia-secondary);
+  border: 1px solid var(--hipatia-neutral-100);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-stat-value {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--hipatia-primary-dark);
+  line-height: 1.1;
+}
+
+.admin-stat-value-text {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.admin-stat-label {
+  font-size: 0.8rem;
+  color: var(--hipatia-neutral-600);
+}
+
+.admin-stat-card-wide {
+  grid-column: span 2;
+}
+
+@media (max-width: 640px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-stat-card-wide {
+    grid-column: span 2;
+  }
+}
+
 .admin-toolbar {
   display: flex;
   flex-wrap: wrap;

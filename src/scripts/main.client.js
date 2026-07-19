@@ -113,6 +113,94 @@ filterBtns.forEach((btn) => {
   });
 });
 
+// Gallery filters (instalaciones) — usa data-gallery-filter, no .filter-btn,
+// para no chocar con el filtro de programas de arriba.
+const galleryFilterBtns = document.querySelectorAll("[data-gallery-filter]");
+const galleryItems = document.querySelectorAll(".gallery-item");
+galleryFilterBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    galleryFilterBtns.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const filter = btn.getAttribute("data-gallery-filter");
+    galleryItems.forEach((item) => {
+      const category = item.getAttribute("data-gallery-category");
+      item.hidden = !(filter === "todos" || category === filter);
+    });
+  });
+});
+
+// Gallery lightbox
+const galleryDataEl = document.getElementById("galleryData");
+if (galleryDataEl) {
+  const galleryData = JSON.parse(galleryDataEl.textContent);
+  const lightbox = document.getElementById("galleryLightbox");
+  const lightboxImg = document.getElementById("galleryLightboxImg");
+  const lightboxCaption = document.getElementById("galleryLightboxCaption");
+  const lightboxClose = document.getElementById("galleryLightboxClose");
+  const lightboxPrev = document.getElementById("galleryLightboxPrev");
+  const lightboxNext = document.getElementById("galleryLightboxNext");
+  let currentIndex = 0;
+
+  function visibleIndexes() {
+    return Array.from(galleryItems)
+      .filter((item) => !item.hidden)
+      .map((item) => parseInt(item.getAttribute("data-gallery-index"), 10));
+  }
+
+  function openLightbox(index) {
+    currentIndex = index;
+    const foto = galleryData[index];
+    lightboxImg.src = foto.src;
+    lightboxImg.alt = foto.alt;
+    lightboxCaption.textContent = foto.titulo;
+    lightbox.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  function showRelative(step) {
+    const visibles = visibleIndexes();
+    if (visibles.length === 0) return;
+    const posActual = visibles.indexOf(currentIndex);
+    const posSiguiente = (posActual + step + visibles.length) % visibles.length;
+    openLightbox(visibles[posSiguiente]);
+  }
+
+  galleryItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      openLightbox(parseInt(item.getAttribute("data-gallery-index"), 10));
+    });
+  });
+
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightboxPrev.addEventListener("click", () => showRelative(-1));
+  lightboxNext.addEventListener("click", () => showRelative(1));
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") showRelative(-1);
+    if (e.key === "ArrowRight") showRelative(1);
+  });
+}
+
+// FAQ accordion
+const faqQuestions = document.querySelectorAll(".faq-question");
+faqQuestions.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const item = btn.closest(".faq-item");
+    const isOpen = item.classList.contains("open");
+    item.classList.toggle("open", !isOpen);
+    btn.setAttribute("aria-expanded", String(!isOpen));
+  });
+});
+
 // Program toggle expand/collapse
 const programToggles = document.querySelectorAll(".program-toggle");
 programToggles.forEach((toggle) => {
