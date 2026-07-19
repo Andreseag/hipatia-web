@@ -1,4 +1,8 @@
-import { supabase, TABLA_SOLICITUDES } from "../lib/supabaseClient.js";
+import {
+  supabase,
+  TABLA_SOLICITUDES,
+  TABLA_NOTAS,
+} from "../lib/supabaseClient.js";
 
 const ESTADOS = ["nuevo", "contactado", "matriculado", "descartado"];
 
@@ -37,11 +41,13 @@ function formatFecha(iso) {
 }
 
 let solicitudes = [];
+let notasCount = {}; // { [solicitud_id]: numero de notas }
+let currentUserEmail = "";
 let tbody, summary, searchInput, statusFilter, refreshBtn;
 
 async function cargarSolicitudes() {
   tbody.innerHTML =
-    '<tr><td colspan="6" class="admin-loading-state">Cargando solicitudes...</td></tr>';
+    '<tr><td colspan="7" class="admin-loading-state">Cargando solicitudes...</td></tr>';
 
   const { data, error } = await supabase
     .from(TABLA_SOLICITUDES)
@@ -51,13 +57,34 @@ async function cargarSolicitudes() {
   if (error) {
     console.error("Error al cargar solicitudes:", error);
     tbody.innerHTML =
-      '<tr><td colspan="6" class="admin-empty-state">No se pudieron cargar las solicitudes. Intenta actualizar la pagina.</td></tr>';
+      '<tr><td colspan="7" class="admin-empty-state">No se pudieron cargar las solicitudes. Intenta actualizar la pagina.</td></tr>';
     return;
   }
 
   solicitudes = data ?? [];
+  await cargarConteoNotas();
   renderStats();
   render();
+}
+
+async function cargarConteoNotas() {
+  notasCount = {};
+  if (solicitudes.length === 0) return;
+
+  const ids = solicitudes.map((s) => s.id);
+  const { data, error } = await supabase
+    .from(TABLA_NOTAS)
+    .select("solicitud_id")
+    .in("solicitud_id", ids);
+
+  if (error) {
+    console.error("Error al cargar conteo de notas:", error);
+    return;
+  }
+
+  (data ?? []).forEach((n) => {
+    notasCount[n.solicitud_id] = (notasCount[n.solicitud_id] ?? 0) + 1;
+  });
 }
 
 function renderStats() {
@@ -116,7 +143,7 @@ function render() {
 
   if (filtradas.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="6" class="admin-empty-state">No hay solicitudes que coincidan con el filtro.</td></tr>';
+      '<tr><td colspan="7" class="admin-empty-state">No hay solicitudes que coincidan con el filtro.</td></tr>';
     return;
   }
 
@@ -143,6 +170,14 @@ function render() {
           <select class="admin-status-select status-${s.estado}" data-id="${s.id}">
             ${ESTADOS.map((e) => `<option value="${e}" ${e === s.estado ? "selected" : ""}>${e.charAt(0).toUpperCase() + e.slice(1)}</option>`).join("")}
           </select>
+        </td>
+        <td>
+          <button class="admin-notes-btn${notasCount[s.id] ? " has-notes" : ""}" data-id="${s.id}" data-nombre="${escapeHtml(s.nombre)}">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8-1.06 0-2.077-.164-3.02-.465L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            Notas${notasCount[s.id] ? ` (${notasCount[s.id]})` : ""}
+          </button>
         </td>
         <td>
           <button class="admin-delete-btn" data-id="${s.id}" title="Eliminar solicitud" aria-label="Eliminar solicitud">
@@ -204,6 +239,174 @@ function render() {
       render();
     });
   });
+
+  // Listeners de notas
+  tbody.querySelectorAll(".admin-notes-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const id = e.currentTarget.getAttribute("data-id");
+      const nombre = e.currentTarget.getAttribute("data-nombre");
+      abrirNotasModal(id, nombre);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Modal de notas de seguimiento
+// ---------------------------------------------------------------------------
+let notesModal,
+  notesModalSubject,
+  notesList,
+  notesForm,
+  notesInput,
+  notesSubmitBtn,
+  notesModalClose;
+let solicitudActualId = null;
+
+function formatFechaNota(iso) {
+  const d = new Date(iso);
+  return (
+    d.toLocaleDateString("es-CO", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }) +
+    " " +
+    d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })
+  );
+}
+
+async function abrirNotasModal(solicitudId, nombre) {
+  solicitudActualId = solicitudId;
+  notesModalSubject.textContent = nombre ? `Solicitud de ${nombre}` : "";
+  notesInput.value = "";
+  notesModal.classList.add("open");
+  await cargarNotas(solicitudId);
+}
+
+function cerrarNotasModal() {
+  notesModal.classList.remove("open");
+  solicitudActualId = null;
+}
+
+async function cargarNotas(solicitudId) {
+  notesList.innerHTML = '<p class="notes-empty-state">Cargando notas...</p>';
+
+  const { data, error } = await supabase
+    .from(TABLA_NOTAS)
+    .select("*")
+    .eq("solicitud_id", solicitudId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Error al cargar notas:", error);
+    notesList.innerHTML =
+      '<p class="notes-empty-state">No se pudieron cargar las notas.</p>';
+    return;
+  }
+
+  const notas = data ?? [];
+
+  if (notas.length === 0) {
+    notesList.innerHTML =
+      '<p class="notes-empty-state">Aun no hay notas para esta solicitud.</p>';
+    return;
+  }
+
+  notesList.innerHTML = notas
+    .map(
+      (n) => `
+    <div class="note-item" data-note-id="${n.id}">
+      <div class="note-item-header">
+        <span class="note-item-date">${formatFechaNota(n.created_at)}${n.autor_email ? ` · ${escapeHtml(n.autor_email)}` : ""}</span>
+        <button class="note-item-delete" data-note-id="${n.id}" title="Eliminar nota">Eliminar</button>
+      </div>
+      <p class="note-item-text">${escapeHtml(n.nota)}</p>
+    </div>
+  `,
+    )
+    .join("");
+
+  notesList.querySelectorAll(".note-item-delete").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      const noteId = e.currentTarget.getAttribute("data-note-id");
+      if (!confirm("Eliminar esta nota?")) return;
+
+      const { error: delError } = await supabase
+        .from(TABLA_NOTAS)
+        .delete()
+        .eq("id", noteId);
+
+      if (delError) {
+        console.error("Error al eliminar nota:", delError);
+        alert("No se pudo eliminar la nota. Intenta de nuevo.");
+        return;
+      }
+
+      notasCount[solicitudActualId] = Math.max(
+        (notasCount[solicitudActualId] ?? 1) - 1,
+        0,
+      );
+      actualizarBotonNotas(solicitudActualId);
+      await cargarNotas(solicitudActualId);
+    });
+  });
+}
+
+function actualizarBotonNotas(solicitudId) {
+  const btn = tbody.querySelector(`.admin-notes-btn[data-id="${solicitudId}"]`);
+  if (!btn) return;
+  const count = notasCount[solicitudId] ?? 0;
+  btn.classList.toggle("has-notes", count > 0);
+  btn.childNodes[btn.childNodes.length - 1].textContent =
+    count > 0 ? ` Notas (${count})` : " Notas";
+}
+
+function initNotesModal() {
+  notesModal = document.getElementById("notesModal");
+  notesModalSubject = document.getElementById("notesModalSubject");
+  notesList = document.getElementById("notesList");
+  notesForm = document.getElementById("notesForm");
+  notesInput = document.getElementById("notesInput");
+  notesSubmitBtn = document.getElementById("notesSubmitBtn");
+  notesModalClose = document.getElementById("notesModalClose");
+
+  notesModalClose.addEventListener("click", cerrarNotasModal);
+  notesModal.addEventListener("click", (e) => {
+    if (e.target === notesModal) cerrarNotasModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && notesModal.classList.contains("open"))
+      cerrarNotasModal();
+  });
+
+  notesForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const texto = notesInput.value.trim();
+    if (!texto || !solicitudActualId) return;
+
+    notesSubmitBtn.disabled = true;
+
+    const { error } = await supabase.from(TABLA_NOTAS).insert([
+      {
+        solicitud_id: solicitudActualId,
+        nota: texto,
+        autor_email: currentUserEmail || null,
+      },
+    ]);
+
+    notesSubmitBtn.disabled = false;
+
+    if (error) {
+      console.error("Error al guardar la nota:", error);
+      alert("No se pudo guardar la nota. Intenta de nuevo.");
+      return;
+    }
+
+    notasCount[solicitudActualId] = (notasCount[solicitudActualId] ?? 0) + 1;
+    actualizarBotonNotas(solicitudActualId);
+    notesInput.value = "";
+    await cargarNotas(solicitudActualId);
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -235,6 +438,7 @@ async function init() {
 
   document.getElementById("adminUserEmail").textContent =
     session.user?.email ?? "";
+  currentUserEmail = session.user?.email ?? "";
 
   supabase.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT") {
@@ -257,6 +461,7 @@ async function init() {
   statusFilter.addEventListener("change", render);
   refreshBtn.addEventListener("click", cargarSolicitudes);
 
+  initNotesModal();
   cargarSolicitudes();
 }
 
