@@ -23,3 +23,4 @@ export const supabase = createClient(
 
 export const TABLA_SOLICITUDES = "solicitudes_admision";
 export const TABLA_NOTAS = "notas_seguimiento";
+export const TABLA_CAMPANAS = "campanas";

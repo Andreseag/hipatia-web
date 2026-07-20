@@ -1,0 +1,131 @@
+---
+import CapturaLayout from "../layouts/CapturaLayout.astro";
+---
+
+<CapturaLayout title="Hipatia — Registro rapido">
+  <div class="captura-wrapper">
+    <div class="captura-card">
+      <div class="captura-logo">
+        <strong>Hipatia</strong>
+        <span>Villanueva, Casanare</span>
+      </div>
+
+      <h1>Dejanos tus datos</h1>
+      <p class="captura-subtitle">
+        Te contactamos en menos de 24 horas con toda la informacion del
+        programa.
+      </p>
+
+      <form id="capturaForm" novalidate onsubmit="event.preventDefault()">
+        <div class="captura-form-group">
+          <label for="capturaNombre">Nombre completo</label>
+          <input
+            type="text"
+            id="capturaNombre"
+            name="nombre"
+            required
+            placeholder="Tu nombre"
+          />
+        </div>
+
+        <div class="captura-form-group">
+          <label for="capturaCelular">Numero de celular</label>
+          <input
+            type="tel"
+            id="capturaCelular"
+            name="celular"
+            required
+            placeholder="Ej. 320 000 0000"
+          />
+        </div>
+
+        <div class="captura-form-group">
+          <label for="capturaPrograma">Programa de interes</label>
+          <select id="capturaPrograma" name="programa" required>
+            <option value="" disabled selected>Selecciona un programa</option>
+            <optgroup label="Tecnicos">
+              <option value="tecnico-electricista">Tecnico Electricista</option>
+              <option value="tecnico-maquinaria-pesada"
+                >Tecnico Laboral en Maquinaria Pesada</option
+              >
+            </optgroup>
+            <optgroup label="Administrativos">
+              <option value="tecnico-administrativo"
+                >Tecnico Asistente Administrativo</option
+              >
+              <option value="tecnico-contabilidad"
+                >Tecnico Contabilidad y Finanzas</option
+              >
+            </optgroup>
+            <optgroup label="Salud y Educacion">
+              <option value="tecnico-educacion-infantil"
+                >Tecnico Laboral en Educacion Infantil</option
+              >
+              <option value="tecnico-atencion-primera-infancia"
+                >Tecnico en Atencion a la Primera Infancia</option
+              >
+              <option value="tecnico-seguridad-ocupacional"
+                >Tecnico Laboral en Seguridad Ocupacional</option
+              >
+              <option value="curso-primeros-auxilios"
+                >Curso Basico en Primeros Auxilios</option
+              >
+            </optgroup>
+            <optgroup label="Academicos">
+              <option value="validacion-bachillerato"
+                >Validacion de Bachillerato</option
+              >
+            </optgroup>
+            <option value="otro">Otro / No estoy seguro</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary captura-submit"
+          id="capturaSubmitBtn">
+          <span class="btn-text">Enviar</span>
+        </button>
+      </form>
+
+      <div
+        class="captura-success"
+        id="capturaSuccess"
+        role="status"
+        aria-live="polite">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M5 13l4 4L19 7"></path>
+        </svg>
+        <div>
+          <strong>Listo!</strong>
+          <p>Ya quedaron registrados tus datos. Te escribimos pronto.</p>
+        </div>
+      </div>
+
+      <div
+        class="captura-error"
+        id="capturaError"
+        role="alert"
+        aria-live="assertive">
+        No pudimos guardar tus datos. Verifica tu conexion e intenta de nuevo.
+      </div>
+
+      <!-- Contexto interno de la campaña — no lo ve el prospecto, se llena
+           solo desde el enlace/QR (?evento=...&capturado_por=...). Si el
+           enlace no trae esos parametros, quedan vacios y aun asi se puede
+           enviar el formulario normalmente. -->
+      <p class="captura-meta" id="capturaMeta"></p>
+    </div>
+  </div>
+
+  <script src="../scripts/captura-cliente.js"></script>
+</CapturaLayout>

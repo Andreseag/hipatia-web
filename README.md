@@ -56,17 +56,19 @@ solicitud en una tabla de Supabase, y puedes verlas y gestionarlas en
 2. Ve a **SQL Editor** → **New query**, pega el contenido de
    `supabase/schema.sql` y ejecútalo. Esto crea la tabla
    `solicitudes_admision` con las columnas del formulario (nombre, email,
-   teléfono, programa, mensaje, estado) y la tabla `notas_seguimiento`
-   (para las notas de seguimiento del panel admin), junto con las reglas
-   de seguridad (RLS):
-   - Cualquiera puede **crear** una solicitud (formulario público).
+   teléfono, programa, mensaje, estado, evento, capturado_por), la tabla
+   `notas_seguimiento` (notas de seguimiento del panel admin) y la tabla
+   `campanas` (para que los QR generados en `/admin/qr` persistan entre
+   sesiones), junto con las reglas de seguridad (RLS):
+   - Cualquiera puede **crear** una solicitud (formulario público o el
+     formulario exprés de campo).
    - Solo usuarios **autenticados** pueden **leer, actualizar o eliminar**
      solicitudes, y **leer, crear o eliminar** notas (panel admin).
 
-   > Si ya habías ejecutado `schema.sql` antes de que existiera la tabla de
-   > notas, vuelve a correr el script completo — usa `create table if not
+   > Si ya habías ejecutado `schema.sql` antes, vuelve a correr el script
+   > completo — usa `create table if not exists`, `add column if not
 exists` y `drop policy if exists`, así que es seguro ejecutarlo de
-   > nuevo sin duplicar nada.
+   > nuevo sin duplicar ni perder nada.
 
 ### 2. Crear tu(s) cuenta(s) de administrador
 
@@ -108,6 +110,36 @@ configuración de entorno del sitio.
 Ambas páginas llevan `<meta name="robots" content="noindex, nofollow">` para
 que no aparezcan en buscadores, pero **no reemplazan la seguridad real**:
 esa la da la Row Level Security de Supabase, no el `noindex`.
+
+## Campañas de recolección en campo (eventos, ferias, colegios)
+
+Para que tu equipo pueda recolectar prospectos en eventos y puntos físicos
+(ferias, colegios, Las Colonias, etc.) sin depender de internet perfecto ni
+de formularios largos:
+
+1. Ve a **`/admin/qr`** (enlazado desde el dashboard) e ingresa el nombre
+   del evento (ej. `las-colonias-2026`) y quien va a recolectar (ej.
+   `maria-g`). Genera un QR y un enlace directo. La campaña queda
+   guardada en Supabase (tabla `campanas`), así que sigue apareciendo
+   en "Campañas guardadas" aunque cierres el navegador o entres desde
+   otro dispositivo — no vive solo en la memoria de esa sesión.
+2. Imprime el QR en un volante o muéstralo desde tu celular. Cualquiera
+   que lo escanee llega a **`/captura`**, un formulario exprés de solo 3
+   campos (nombre, celular, programa de interés) — pensado para llenarse
+   parado en la calle en menos de 20 segundos, sin pedir correo.
+3. Cada envío queda guardado en la misma tabla `solicitudes_admision`,
+   pero con `source = 'campo'` y con el `evento` y `capturado_por` ya
+   identificados automáticamente (vienen codificados en la URL del QR).
+4. En **`/admin/dashboard`** puedes filtrar por evento/canal (selector
+   "Todos los eventos/canales") para ver — y comparar — cuántos
+   prospectos y cuántas matrículas trajo cada evento o cada persona del
+   equipo. La columna "Origen" muestra el evento y quién lo capturó en
+   cada fila.
+
+Si alguien recolecta datos en papel por falta de señal, solo tiene que
+abrir `/captura?evento=...&capturado_por=...` mas tarde (con datos moviles
+o wifi) y digitar cada registro manualmente — es la misma pagina, no hace
+falta nada especial.
 
 ## Qué cambió respecto al HTML original
 

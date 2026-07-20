@@ -1,0 +1,78 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Generar QR de campaña — Panel Hipatia">
+  <header class="admin-header">
+    <div class="admin-header-brand">
+      <strong>Hipatia</strong>
+      <span>Generar QR de campaña</span>
+    </div>
+    <div class="admin-header-actions">
+      <a href="/admin/dashboard" class="admin-logout-btn">← Volver al panel</a>
+      <span class="admin-user-email" id="adminUserEmail"></span>
+      <button class="admin-logout-btn" id="logoutBtn">Cerrar sesion</button>
+    </div>
+  </header>
+
+  <main class="admin-main admin-main-narrow">
+    <p class="qr-intro">
+      Genera un enlace y un codigo QR para un evento o punto de recoleccion.
+      Cualquiera que escanee el QR llega al formulario exprés (<code
+        >/captura</code
+      >) con el evento y la persona que lo capturo ya identificados
+      automaticamente.
+    </p>
+
+    <form id="qrForm" class="qr-form">
+      <div class="admin-form-group">
+        <label for="qrEvento">Nombre del evento o campaña</label>
+        <input
+          type="text"
+          id="qrEvento"
+          placeholder="Ej. las-colonias-2026"
+          required
+        />
+      </div>
+      <div class="admin-form-group">
+        <label for="qrCapturador"
+          >Quien va a recolectar (nombre o iniciales)</label
+        >
+        <input
+          type="text"
+          id="qrCapturador"
+          placeholder="Ej. maria-g"
+          required
+        />
+      </div>
+      <button type="submit" class="btn btn-primary">Generar QR</button>
+    </form>
+
+    <div class="qr-result" id="qrResult">
+      <div class="qr-result-image">
+        <canvas id="qrCanvas"></canvas>
+      </div>
+      <div class="qr-result-info">
+        <label>Enlace directo</label>
+        <div class="qr-link-row">
+          <input type="text" id="qrLinkInput" readonly />
+          <button type="button" class="admin-refresh-btn" id="qrCopyBtn"
+            >Copiar</button
+          >
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary qr-download-btn"
+          id="qrDownloadBtn">Descargar QR (PNG)</button
+        >
+      </div>
+    </div>
+
+    <div class="qr-history">
+      <h3>Campañas guardadas</h3>
+      <ul id="qrHistoryList" class="qr-history-list"></ul>
+    </div>
+  </main>
+
+  <script src="../../scripts/admin-qr.client.js"></script>
+</AdminLayout>

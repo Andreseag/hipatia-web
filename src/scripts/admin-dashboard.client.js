@@ -47,7 +47,7 @@ let tbody, summary, searchInput, statusFilter, refreshBtn;
 
 async function cargarSolicitudes() {
   tbody.innerHTML =
-    '<tr><td colspan="7" class="admin-loading-state">Cargando solicitudes...</td></tr>';
+    '<tr><td colspan="8" class="admin-loading-state">Cargando solicitudes...</td></tr>';
 
   const { data, error } = await supabase
     .from(TABLA_SOLICITUDES)
@@ -57,14 +57,37 @@ async function cargarSolicitudes() {
   if (error) {
     console.error("Error al cargar solicitudes:", error);
     tbody.innerHTML =
-      '<tr><td colspan="7" class="admin-empty-state">No se pudieron cargar las solicitudes. Intenta actualizar la pagina.</td></tr>';
+      '<tr><td colspan="8" class="admin-empty-state">No se pudieron cargar las solicitudes. Intenta actualizar la pagina.</td></tr>';
     return;
   }
 
   solicitudes = data ?? [];
   await cargarConteoNotas();
+  poblarFiltroEventos();
   renderStats();
   render();
+}
+
+function poblarFiltroEventos() {
+  const eventoFilter = document.getElementById("eventoFilter");
+  const valorActual = eventoFilter.value;
+  const eventos = Array.from(
+    new Set(solicitudes.map((s) => s.evento).filter(Boolean)),
+  ).sort();
+
+  eventoFilter.innerHTML =
+    '<option value="todos">Todos los eventos/canales</option>' +
+    '<option value="hipatia-web">Sitio web</option>' +
+    eventos
+      .map(
+        (ev) => `<option value="${escapeHtml(ev)}">${escapeHtml(ev)}</option>`,
+      )
+      .join("");
+
+  // Mantener la seleccion previa si sigue existiendo en la lista actualizada
+  if ([...eventoFilter.options].some((o) => o.value === valorActual)) {
+    eventoFilter.value = valorActual;
+  }
 }
 
 async function cargarConteoNotas() {
@@ -122,10 +145,19 @@ function renderStats() {
 function render() {
   const search = searchInput.value.trim().toLowerCase();
   const estado = statusFilter.value;
+  const eventoSeleccionado = document.getElementById("eventoFilter").value;
 
   const filtradas = solicitudes.filter((s) => {
     const coincideEstado = estado === "todos" || s.estado === estado;
     if (!coincideEstado) return false;
+
+    const coincideEvento =
+      eventoSeleccionado === "todos" ||
+      (eventoSeleccionado === "hipatia-web"
+        ? !s.evento
+        : s.evento === eventoSeleccionado);
+    if (!coincideEvento) return false;
+
     if (!search) return true;
     const programaLabel = (
       PROGRAMAS_LABEL[s.programa] ??
@@ -135,6 +167,8 @@ function render() {
     return (
       (s.nombre ?? "").toLowerCase().includes(search) ||
       (s.email ?? "").toLowerCase().includes(search) ||
+      (s.evento ?? "").toLowerCase().includes(search) ||
+      (s.capturado_por ?? "").toLowerCase().includes(search) ||
       programaLabel.includes(search)
     );
   });
@@ -143,7 +177,7 @@ function render() {
 
   if (filtradas.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="7" class="admin-empty-state">No hay solicitudes que coincidan con el filtro.</td></tr>';
+      '<tr><td colspan="8" class="admin-empty-state">No hay solicitudes que coincidan con el filtro.</td></tr>';
     return;
   }
 
@@ -153,18 +187,25 @@ function render() {
       const telefono = s.telefono
         ? `<br><a href="tel:${escapeHtml(s.telefono)}">${escapeHtml(s.telefono)}</a>`
         : "";
+      const email = s.email
+        ? `<a href="mailto:${escapeHtml(s.email)}">${escapeHtml(s.email)}</a>`
+        : "<em>Sin correo</em>";
       const mensaje = s.mensaje
         ? escapeHtml(s.mensaje)
         : "<em>Sin mensaje</em>";
+      const origen = s.evento
+        ? `<strong>${escapeHtml(s.evento)}</strong>${s.capturado_por ? `<br><span class="admin-cell-origen-sub">Por: ${escapeHtml(s.capturado_por)}</span>` : ""}`
+        : '<span class="admin-cell-origen-sub">Sitio web</span>';
 
       return `
       <tr data-id="${s.id}">
         <td>${formatFecha(s.created_at)}</td>
         <td class="admin-cell-nombre">
           <strong>${escapeHtml(s.nombre)}</strong>
-          <a href="mailto:${escapeHtml(s.email)}">${escapeHtml(s.email)}</a>${telefono}
+          ${email}${telefono}
         </td>
         <td>${escapeHtml(programaLabel)}</td>
+        <td class="admin-cell-origen">${origen}</td>
         <td class="admin-cell-mensaje">${mensaje}</td>
         <td>
           <select class="admin-status-select status-${s.estado}" data-id="${s.id}">
@@ -459,6 +500,7 @@ async function init() {
 
   searchInput.addEventListener("input", render);
   statusFilter.addEventListener("change", render);
+  document.getElementById("eventoFilter").addEventListener("change", render);
   refreshBtn.addEventListener("click", cargarSolicitudes);
 
   initNotesModal();
